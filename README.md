@@ -151,8 +151,8 @@ A hand check: drag a friend's slider in the Escape menu once while playing, then
 
 **2026-11-23, V8.2.3 (build 26601774), host + VM NNB, friends-only lobby: `vm-pair` PASS
 (`vm-pair-20261123-231652`), `vm-pair-rejoin` PASS (`vm-pair-rejoin-20261123-231940`), host and VM sides both PASS.**
-Reports: `dumps\v8.2.3-build26601774\pair\<label>.json` (`ScenarioVerdict`), host logs next to them, VM logs in
-`dumps\v8.2.3-build26601774\vm\<label>.UE4SS.log`.
+Reports: `dumps\v8.2.3-build26601774\pair\<label>.json` (`ScenarioVerdict`), host logs next to them as
+`<label>.host.UE4SS.log`, VM logs in `dumps\v8.2.3-build26601774\vm\<label>.UE4SS.log`.
 
 - `vm-pair`: B joined after 38 s. On the host, B's player state showed a valid `SteamID64` (`REMOTEID
   source=SteamID64`, `...9433`): a client's Steam ID does reach the host. The driven row set `VolumeOfPlayer` 0.30
@@ -164,7 +164,8 @@ Reports: `dumps\v8.2.3-build26601774\pair\<label>.json` (`ScenarioVerdict`), hos
 - The VM: 6 and 5 two-player `VOLUMES` samples, all `1.00,1.00`, no VolumeMemory; its driver's `END` was cut off
   when the session ended, as expected (above). The first runs (`vm-pair-20261123-230341`,
   `vm-pair-rejoin-20261123-230800`) passed on the host but read FAIL on the VM only because `check.ps1` then required
-  that `END`; the same check now passes on their VM logs too.
+  that `END`. The new check passes on their VM logs too: for both labels,
+  `./check.ps1 -Log dumps\v8.2.3-build26601774\vm\<label>.UE4SS.log -Scenario pair-client` prints `All checks passed`.
 
 ## Files
 
