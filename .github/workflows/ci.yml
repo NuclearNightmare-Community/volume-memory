@@ -1,0 +1,20 @@
+# CI: the shared check from NuclearNightmare-Community/ci (mod.json, luacheck, PSScriptAnalyzer, ./test.ps1), pinned to
+# one ci commit in both `uses:` and `ci-ref`. Re-pin with the workspace's tools/ci/pin.ps1 after a ci change.
+name: ci
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+# No default token permissions; the job asks only for what it needs.
+permissions: {}
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+    uses: NuclearNightmare-Community/ci/.github/workflows/mod.yml@9b408cac2ff16b5f96d00bd83956d998bc1e9fd4 # v0.1.0
+    with:
+      ci-ref: 9b408cac2ff16b5f96d00bd83956d998bc1e9fd4

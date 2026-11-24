@@ -1,0 +1,13 @@
+# Worktrees (all work happens in one, then merges to main)
+.worktrees/
+# Build output and logs
+build/
+*.log
+# The player's remembered volumes (only ever in a game instance, but never commit a stray copy): volumes.json, its
+# .tmp/.bak and moved-aside copies
+volumes*.json
+volumes*.json.*
+# Written by a test run next to the driver (only ever in a game instance, but never commit a stray copy)
+test/VolumeMemoryDriver/Scripts/scenario.txt
+test/VolumeMemoryDriver/Scripts/request.txt
+test/VolumeMemoryDriver/Scripts/done.txt
