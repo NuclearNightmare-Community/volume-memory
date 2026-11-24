@@ -178,6 +178,19 @@ m.onSlider(ps({ SteamID64 = X }), 0.7)
 m.onMap()
 eq(stored(F, X), 0.7, "loadmap: flushed at once")
 eq(L.count("^INFO SAVED players=1 .*%(map change%)"), 1, "loadmap: SAVED (map change)")
+-- A failed map-change save is retried a debounce later, not on every tick.
+m, s, F, L, G = boot()
+m.onSlider(ps({ SteamID64 = X }), 0.7)
+local realWrite = F.fs.write
+local tries = 0
+F.fs.write = function() tries = tries + 1 return nil, "disk full" end
+G.now = 10 m.onMap()
+eq(tries, 1, "loadmap: the save tried")
+m.tick(11)
+eq(tries, 1, "loadmap: a failed save isn't retried on the next tick")
+F.fs.write = realWrite
+m.tick(12)
+eq(stored(F, X), 0.7, "loadmap: the failed save retried a debounce later")
 
 -- Faults never escape, and each is logged once.
 m, s, F, L, G = boot()

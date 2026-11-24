@@ -114,7 +114,7 @@ function M.new(game, store, log)
     end
 
     function self.onMap()
-        flush(nil, "map change")
+        flush(game.now(), "map change") -- the clock, so a failed save is retried a debounce later, not every tick
         self.restored = {}
     end
 

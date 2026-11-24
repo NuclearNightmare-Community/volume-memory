@@ -22,6 +22,7 @@ local ROW_EVENT = "/Game/Graphics/Friendslist/MatchListHost.MatchListHost_C:BndE
 local PS_CLASS = "BP_NNFirstPersonPlayerState_C"
 local TICK_MS = 1000
 local HOOK_CHECK_TICKS = 5 -- once hooked, the slider's function address is checked again every 5 ticks
+local MISS_CHECK_TICKS = 60 -- the event not found (a game update renamed it?): a miss scans every object, so back off
 
 local scriptDir = (debug.getinfo(1, "S").source:gsub("^@", "")):match("^(.*)[/\\]") or "."
 local modDir = scriptDir:match("^(.*)[/\\][Ss]cripts$") or scriptDir
@@ -147,15 +148,23 @@ end
 -- event is then found by path (a hit, its class being loaded) and hooked once per function address, so a reloaded
 -- class is hooked again. Once hooked, the address is checked every HOOK_CHECK_TICKS ticks and on the first tick after
 -- each map load (the class reloads with the map; the LoadMap post-hook sets hook.ticks so the next call checks).
+-- If the class loads but the event isn't in it, that is a miss (a full object scan), so it is looked for again only
+-- every MISS_CHECK_TICKS ticks, with one WARN.
 function game.ensureHook()
     hook.ticks = hook.ticks + 1
-    if hook.key and hook.ticks % HOOK_CHECK_TICKS ~= 0 then return end
+    local every = hook.missed and MISS_CHECK_TICKS or hook.key and HOOK_CHECK_TICKS or 1
+    if hook.ticks % every ~= 0 then return end
     local helpers = StaticFindObject(HELPERS)
     if not alive(helpers) then return end
     local okG, cls = pcall(function() return helpers:GetAsset({ PackageName = FName(ROW_PKG), AssetName = FName(ROW_ASSET) }) end)
     if not okG or not alive(cls) then return end
     local fn = StaticFindObject(ROW_EVENT)
-    if not alive(fn) then return end
+    if not alive(fn) then
+        hook.missed = true
+        memory.warnOnce("hook-missing", "the volume slider's change event is not in MatchListHost_C (a game update?); slider changes are not remembered")
+        return
+    end
+    hook.missed = false
     local key = tostring(fn:GetAddress())
     if key == hook.key then return end
     RegisterHook(ROW_EVENT, onRowEvent)
