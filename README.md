@@ -5,7 +5,7 @@ volume you set for each player with the game's own per-player slider and puts it
 map change. Keyed by Steam ID only, never by name. Standalone (no Nucleus), ships no asset, and sends nothing to other
 players. Spec: `_bmad-output/specs/spec-volume-memory/` in the workspace (story 1, CAP-1 to CAP-4).
 
-**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) and the two-player runs (`vm-pair`, `vm-pair-rejoin`) passed on V8.2.3 with the VM (2026-11-23).**
+**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) and the two-player runs (`vm-pair-20261123-233808`, `vm-pair-rejoin-20261123-234118`) passed on V8.2.3 with the VM (2026-11-23).**
 License: MIT (`LICENSE`); changes: `CHANGELOG.md`; `build.ps1` stages the release package for the workspace's
 `tools/release/release.ps1`.
 
@@ -150,19 +150,20 @@ A hand check: drag a friend's slider in the Escape menu once while playing, then
   behaviour.
 
 **2026-11-23, V8.2.3 (build 26601774), host + VM NNB, friends-only lobby: `vm-pair` PASS
-(`vm-pair-20261123-231652`), `vm-pair-rejoin` PASS (`vm-pair-rejoin-20261123-231940`), host and VM sides both PASS.**
+(`vm-pair-20261123-233808`), `vm-pair-rejoin` PASS (`vm-pair-rejoin-20261123-234118`), host and VM sides both PASS.**
 Reports: `dumps\v8.2.3-build26601774\pair\<label>.json` (`ScenarioVerdict`), host logs next to them as
 `<label>.host.UE4SS.log`, VM logs in `dumps\v8.2.3-build26601774\vm\<label>.UE4SS.log`.
 
-- `vm-pair`: B joined after 38 s. On the host, B's player state showed a valid `SteamID64` (`REMOTEID
+- `vm-pair`: B joined after 59 s. On the host, B's player state showed a valid `SteamID64` (`REMOTEID
   source=SteamID64`, `...9433`): a client's Steam ID does reach the host. The driven row set `VolumeOfPlayer` 0.30
   and the store held B's ID at 0.30 after one write (`SAVED players=1 bytes=96 (debounced)`). `END result=PASS
   checks=4 failures=0`.
-- `vm-pair-rejoin`: B rejoined after 37 s; `RESTORED player=...9433 from=1.00 to=0.30`, `RESTORE pair
-  VolumeOfPlayer=0.30 ... 0.3 s after its ID was valid (no input)` and still 0.30 20 s later. `END result=PASS
+- `vm-pair-rejoin`: B rejoined after 38 s; `RESTORED player=...9433 from=1.00 to=0.30`, `RESTORE pair
+  VolumeOfPlayer=0.30 ... 0.8 s after its ID was valid (no input)` and still 0.30 20 s later. `END result=PASS
   checks=2 failures=0`.
 - The VM: 6 and 5 two-player `VOLUMES` samples, all `1.00,1.00`, no VolumeMemory; its driver's `END` was cut off
-  when the session ended, as expected (above). The first runs (`vm-pair-20261123-230341`,
+  when the session ended, as expected (above). An earlier pair of reruns with the same check (`vm-pair-20261123-231652`,
+  `vm-pair-rejoin-20261123-231940`) also passed on both sides. The first runs (`vm-pair-20261123-230341`,
   `vm-pair-rejoin-20261123-230800`) passed on the host but read FAIL on the VM only because `check.ps1` then required
   that `END`. The new check passes on their VM logs too: for both labels,
   `./check.ps1 -Log dumps\v8.2.3-build26601774\vm\<label>.UE4SS.log -Scenario pair-client` prints `All checks passed`.
