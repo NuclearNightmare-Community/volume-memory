@@ -5,7 +5,7 @@ volume you set for each player with the game's own per-player slider and puts it
 map change. Keyed by Steam ID only, never by name. Standalone (no Nucleus), ships no asset, and sends nothing to other
 players. Spec: `_bmad-output/specs/spec-volume-memory/` in the workspace (story 1, CAP-1 to CAP-4).
 
-**Status: offline tests pass; in-game runs are scripted (below) and their results are recorded under "Results".**
+**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) passed on V8.2.3 in the VM (2026-11-23); the two-player runs are scripted but not yet run.**
 License: MIT (`LICENSE`); changes: `CHANGELOG.md`; `build.ps1` stages the release package for the workspace's
 `tools/release/release.ps1`.
 
@@ -128,7 +128,23 @@ A hand check: drag a friend's slider in the Escape menu once while playing, then
 
 ### Results
 
-None yet; see `CHANGELOG.md` and the story's result in the workspace.
+**2026-11-23, V8.2.3 (build 26601774), VM NNB (copy `v8.2.3-build26601774`): `vm-a` PASS, `vm-b` PASS.** Logs:
+`dumps\v8.2.3-build26601774\volume-memory\vm-a.vm.log`, `vm-b.vm.log`.
+
+- `vm-a` (116 s): the malformed store was moved to `volumes.bad-<stamp>.json` with one WARN; nothing was written in 30
+  s without input; the driven row set `VolumeOfPlayer` 0.30 and the store held the local ID at 0.30 after one write
+  (`SAVED players=1 bytes=96 (debounced)`), unchanged 5 s later. `END result=PASS checks=8 failures=0`.
+- `vm-b` (73 s, seeded with `vm-a`'s store): `RESTORE match1 VolumeOfPlayer=0.30 ... 0.3 s after its ID was valid`
+  and the same after Tower Island was opened again; no write. `END result=PASS checks=4 failures=0`.
+- The probe: for the local player, `SteamID64`, `BlueprintSteamID64` and the pawn's `UniqueNetIDSpecfic` all hold the
+  same valid SteamID64, and `SteamID64` is valid already on the main menu (the mod restored there too). `HOOKED` is
+  logged again after each map load: the row class reloads with a new function address and is hooked again.
+- On the second Tower Island load the mod restored twice (`RESTORED ... from=1.00` two times in that map): something
+  put the fresh player state's volume back to 1 once after the first restore, and the next tick set it again.
+
+The pair scenarios (`vm-pair`, `vm-pair-rejoin`) have not run yet: they need the host game free. Until they run, it
+is unproven that a client sees another player's Steam ID, or that the host's restore reaches the other player's
+voice.
 
 ## Files
 
