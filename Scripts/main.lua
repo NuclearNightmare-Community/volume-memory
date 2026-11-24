@@ -129,7 +129,8 @@ end
 
 local memory -- set below; the hook body reaches it through this upvalue
 local hook = { key = nil, ticks = 0 }
--- The slider row's bound event: read the row's player state and the new value; never call into the game from here.
+-- The slider row's bound event: reads the row's player state and the new value and hands them to memory.onSlider,
+-- which reads the player state's IDs and name (and its pawn through GetPawn); it never registers a hook or sets a volume.
 local function onRowEvent(ctx, value)
     local ok, err = pcall(function()
         local row = ctx:get()
@@ -142,8 +143,10 @@ local function onRowEvent(ctx, value)
     end)
     if not ok then memory.warnOnce("slider-hook", "slider hook: %s", tostring(err)) end
 end
--- From the loop only. The class is loaded through the asset registry (no full object scan); the event is then found
--- by path (a hit, its class being loaded) and hooked once per function address, so a reloaded class is hooked again.
+-- From the loop only. AssetRegistryHelpers:GetAsset loads the row class if it isn't loaded (no full object scan); the
+-- event is then found by path (a hit, its class being loaded) and hooked once per function address, so a reloaded
+-- class is hooked again. Once hooked, the address is checked every HOOK_CHECK_TICKS ticks and on the first tick after
+-- each map load (the class reloads with the map; the LoadMap post-hook sets hook.ticks so the next call checks).
 function game.ensureHook()
     hook.ticks = hook.ticks + 1
     if hook.key and hook.ticks % HOOK_CHECK_TICKS ~= 0 then return end
@@ -174,6 +177,7 @@ end)
 if not okLoop then log.warn("LoopInGameThreadWithDelay failed (%s); volumes are neither recorded nor restored", tostring(errLoop)) end
 
 local okM, errM = pcall(RegisterLoadMapPostHook, function()
+    hook.ticks = HOOK_CHECK_TICKS - 1 -- the next ensureHook checks the (likely new) address
     local ok, err = pcall(memory.onMap)
     if not ok then memory.warnOnce("loadmap", "LoadMap: %s", tostring(err)) end
 end)

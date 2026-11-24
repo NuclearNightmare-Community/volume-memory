@@ -112,10 +112,12 @@ $client = @(
 Expect 'pair-client: a good log passes' $client 'pair-client' 0 'All checks passed'
 Expect 'pair-client: a changed volume on the VM fails' ($client + @(L $D 'VOLUMES n=2 1.00,0.30')) 'pair-client' 1 'VOLUMES'
 Expect 'pair-client: VolumeMemory on the VM fails' ($client + @(& $loaded 0 'missing')) 'pair-client' 1 'VolumeMemory'
+Expect 'pair-client: an unreadable volume on the VM fails' ($client + @(L $D 'VOLUMES n=2 1.00,none')) 'pair-client' 1 'none'
 Expect 'pair-client: never two players fails' @($client | Where-Object { $_ -notmatch 'n=2' }) 'pair-client' 1 'n=2'
 
 $hand = @((& $loaded 2 'ok'), (L $M 'HOOKED the volume slider (x)'), (L $M 'SAVED players=3 bytes=200 (debounced)'))
 Expect 'hand: a good log passes' $hand 'hand' 0 'All checks passed'
+Expect 'hand: no SAVED (no drag recorded) fails' @($hand | Where-Object { $_ -notmatch 'SAVED' }) 'hand' 1 'SAVED'
 Expect 'hand: a WARN fails' ($hand + @(L $M 'WARN hook: x')) 'hand' 1 'WARN'
 Expect 'hand: loaded twice fails' ($hand + @(& $loaded 2 'ok')) 'hand' 1 'loaded'
 

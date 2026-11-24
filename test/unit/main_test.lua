@@ -114,6 +114,15 @@ ok(U.assets <= 4, "hook: once hooked, the address is checked only every 5 ticks 
 U.fnAddr = 2000 -- the class was reloaded: a new function
 for _ = 1, 5 do tick() end
 eq(#U.hooks, 2, "hook: a new address is hooked again")
+-- A map load: the class reloads at a new address; the first tick after LoadMap checks it (not up to 5 ticks later).
+for _ = 1, 2 do tick() end -- mid-cycle: without the LoadMap reset the next check would be ticks away
+U.fnAddr = 3000
+U.loadMap(nil, nil)
+tick()
+eq(#U.hooks, 3, "hook: the first tick after LoadMap hooks the reloaded class")
+local hooksBefore = #U.hooks
+for _ = 1, 6 do tick() end
+eq(#U.hooks, hooksBefore, "hook: not hooked again for the same address after the map load")
 -- Not loaded: no hook, tried again next tick.
 boot()
 U.classMissing = true
