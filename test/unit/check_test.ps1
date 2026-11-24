@@ -107,9 +107,17 @@ $client = @(
     (L $D 'VOLUMES n=1 1.00'),
     (L $D 'VOLUMES n=2 1.00,1.00'),
     (L $D 'VOLUMES n=2 1.00,1.00'),
+    (L $D 'VOLUMES n=2 1.00,1.00'),
     (L $D 'END result=PASS checks=30 failures=0')
 )
 Expect 'pair-client: a good log passes' $client 'pair-client' 0 'All checks passed'
+# pair.ps1 closes the VM game when the host's session ends, usually before the driver's END.
+$clientCut = @($client | Where-Object { $_ -notmatch 'END result' })
+Expect 'pair-client: a good log cut off before END passes' $clientCut 'pair-client' 0 'All checks passed'
+Expect 'pair-client: only 2 two-player samples fails' @($clientCut | Select-Object -SkipLast 1) 'pair-client' 1 '\+3\|.*VOLUMES n=2 .*\(found 2\)'
+Expect 'pair-client: END result=FAIL fails' ($clientCut + @(L $D 'END result=FAIL checks=30 failures=1')) 'pair-client' 1 'FAIL: !.*END result'
+Expect 'pair-client: a driver FAIL fails' ($clientCut + @(L $D 'FAIL VOLUMES x')) 'pair-client' 1 'FAIL: !.*FAIL '
+Expect 'pair-client: no SCENARIO line fails' @($clientCut | Where-Object { $_ -notmatch 'SCENARIO' }) 'pair-client' 1 'FAIL: .*SCENARIO'
 Expect 'pair-client: a changed volume on the VM fails' ($client + @(L $D 'VOLUMES n=2 1.00,0.30')) 'pair-client' 1 'VOLUMES'
 Expect 'pair-client: VolumeMemory on the VM fails' ($client + @(& $loaded 0 'missing')) 'pair-client' 1 'VolumeMemory'
 Expect 'pair-client: an unreadable volume on the VM fails' ($client + @(L $D 'VOLUMES n=2 1.00,none')) 'pair-client' 1 'none'

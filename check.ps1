@@ -3,8 +3,8 @@
   Judges one run of VolumeMemory from UE4SS.log.
 .DESCRIPTION
   Prints the mod's, the driver's and UE4SS's relevant lines, then checks the patterns the scenario needs. A pattern
-  must match somewhere; "!pattern" must match nowhere; "#N|pattern" must match exactly N lines; "?pattern" is a soft
-  check (reported as "warn:", never failing).
+  must match somewhere; "!pattern" must match nowhere; "#N|pattern" must match exactly N lines; "+N|pattern" must
+  match at least N lines; "?pattern" is a soft check (reported as "warn:", never failing).
   Scenarios:
     vm-a          run.ps1's first launch: the malformed store moved aside (one WARN), the probe, nothing written while
                   idle, the driven slider change remembered at 0.3 and written once.
@@ -12,7 +12,10 @@
     pair-record   the HOST's log of tools/vm/pair.ps1's vm-pair (test/pair/volume-scenarios.ps1): the other player's
                   ID sources probed and their driven slider change remembered at 0.3.
     pair-restore  the HOST's log of vm-pair-rejoin: the other player's VolumeOfPlayer restored to 0.3 with no input.
-    pair-client   the VM's log of either: every VolumeOfPlayer sample there reads 1.00 (nothing changed on the VM).
+    pair-client   the VM's log of either: at least 3 two-player samples, every VolumeOfPlayer sample there reads 1.00
+                  (nothing changed on the VM), no VolumeMemory. pair.ps1 closes the VM game when the host's session
+                  ends, usually before the driver's 30 samples finish, so END may be missing; an END other than
+                  PASS still fails.
     hand          a log from a hand session (README): loaded once, hooked, at least one SAVED (the drag was
                   written), no WARN and no script error.
     unit          needs no log: runs test.ps1.
@@ -60,6 +63,14 @@ $driverDone = @(
     "!\[$D\] FAIL "
     "!\[$D\] .*STEP '.*' threw"
 )
+# pair-client: the VM's driver samples longer than the session lasts, so its END is usually cut off; judge the samples.
+$clientDriver = @(
+    "\[$D\] SCENARIO pair-client\s*$"
+    "!\[$D\] END result=(?!PASS)"
+    "!\[$D\] FAIL "
+    "!\[$D\] .*STEP '.*' threw"
+    "+3|\[$D\] VOLUMES n=2 "
+)
 $expect = @{
     'vm-a' = $modLoaded + $driverDone + @(
         # The malformed store: one WARN, the file moved to volumes.bad-<stamp>.json; no other WARN.
@@ -102,8 +113,7 @@ $expect = @{
         "\[$C\] RESTORED player=\.\.\.\d{4} from=1\.00 to=0\.30"
         "!\[$C\] SAVED "
     )
-    'pair-client' = $driverDone + @(
-        "\[$D\] VOLUMES n=2 "
+    'pair-client' = $clientDriver + @(
         "!\[$D\] VOLUMES n=\d+ .*(?<![\d])(?!1\.00)\d\.\d\d"
         "!\[$D\] VOLUMES n=\d+ .*none"
         "!\[$C\] "
@@ -125,6 +135,10 @@ foreach ($pattern in ($always + $expect[$Scenario])) {
         $count, $p = $pattern.Substring(1) -split '\|', 2
         $hits = @($lines | Where-Object { $_ -match $p }).Count
         if ($hits -eq [int]$count) { Pass "$pattern (found $hits)" } else { Fail "$pattern (found $hits)" }
+    } elseif ($pattern.StartsWith('+')) {
+        $count, $p = $pattern.Substring(1) -split '\|', 2
+        $hits = @($lines | Where-Object { $_ -match $p }).Count
+        if ($hits -ge [int]$count) { Pass "$pattern (found $hits)" } else { Fail "$pattern (found $hits)" }
     } elseif ($pattern.StartsWith('?')) {
         if ($lines | Where-Object { $_ -match $pattern.Substring(1) }) { Pass $pattern } else { Write-Host "warn: $pattern"; $warned++ }
     } elseif ($pattern.StartsWith('!')) {
