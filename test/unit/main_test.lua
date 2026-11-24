@@ -73,7 +73,7 @@ local function boot(opts)
         if path == "/Script/Engine.KismetSystemLibrary:IsValid" then return U.kslFn end
         if path == "/Script/Engine.Default__KismetSystemLibrary" then return U.kslCdo end
         if path == "/Script/AssetRegistry.Default__AssetRegistryHelpers" then return U.helpers end
-        if path == EVENT then return U.classMissing and obj({ alive = false }) or U.fn end
+        if path == EVENT then return (U.classMissing or U.eventMissing) and obj({ alive = false }) or U.fn end
         return obj({ alive = false })
     end
     _G.FindAllOf = function(name) U.findAllName = name return U.list end
@@ -174,6 +174,18 @@ pf.BlueprintSteamID64 = fstr(X)
 tick()
 eq(pf.sets, 1, "restore: BlueprintSteamID64 is the fallback")
 eq(lines("^%[VolumeMemory%] ID source=BlueprintSteamID64$"), 1, "restore: its source logged")
+-- Neither player-state field: the pawn's UniqueNetIDSpecfic; a garbage pawn is skipped.
+local pp = newPs(0, 1.0)
+local pawn = obj({ UniqueNetIDSpecfic = fstr(X), garbage = true })
+function pp:GetPawn() return pawn end
+U.list = { pp }
+tick()
+eq(pp.sets, 0, "restore: a garbage pawn is not read")
+pawn.garbage = nil
+tick()
+eq(pp.VolumeOfPlayer, 0.3, "restore: the pawn's UniqueNetIDSpecfic is the last fallback")
+eq(pp.sets, 1, "restore: one SetPlayerVolume through the pawn's ID")
+eq(lines("^%[VolumeMemory%] ID source=UniqueNetIDSpecfic$"), 1, "restore: the pawn source logged")
 
 -- 5. LoadMap: a pending change is written at once.
 local py = newPs(math.tointeger(76561198000000044))
@@ -205,6 +217,18 @@ ok(pcall(tick), "fault: a throwing lookup doesn't escape the tick")
 boot({ noLoadMap = true })
 eq(lines("^%[VolumeMemory%] WARN RegisterLoadMapPostHook failed"), 1, "no LoadMap hook: WARN")
 eq(lines("^%[VolumeMemory%] loaded "), 1, "no LoadMap hook: still the load line")
+
+-- The class loads but its event is gone (a game update): one WARN, and the miss (a full object scan) backs off.
+boot()
+U.eventMissing = true
+local function eventFinds() local n = 0 for _, p in ipairs(U.finds) do if p == EVENT then n = n + 1 end end return n end
+for _ = 1, 61 do tick() end
+eq(#U.hooks, 0, "missing event: no hook")
+eq(lines("^%[VolumeMemory%] WARN the volume slider's change event is not in MatchListHost_C"), 1, "missing event: one WARN")
+ok(eventFinds() <= 2, "missing event: looked for only every 60 ticks (" .. eventFinds() .. " lookups in 61 ticks)")
+U.eventMissing = false
+for _ = 1, 60 do tick() end
+eq(#U.hooks, 1, "missing event: hooked once it is back")
 
 -- 9. The source.
 local src = assert(realOpen(MAIN)):read("*a")
