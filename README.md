@@ -5,7 +5,7 @@ volume you set for each player with the game's own per-player slider and puts it
 map change. Keyed by Steam ID only, never by name. Standalone (no Nucleus), ships no asset, and sends nothing to other
 players. Spec: `_bmad-output/specs/spec-volume-memory/` in the workspace (story 1, CAP-1 to CAP-4).
 
-**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) passed on V8.2.3 in the VM (2026-11-23); the two-player runs are scripted but not yet run.**
+**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) and the two-player runs (`vm-pair`, `vm-pair-rejoin`) passed on V8.2.3 with the VM (2026-11-23).**
 License: MIT (`LICENSE`); changes: `CHANGELOG.md`; `build.ps1` stages the release package for the workspace's
 `tools/release/release.ps1`.
 
@@ -114,7 +114,7 @@ when the host game is free; no VolumeMemory in the host copy; the VM lock taken)
 
 - `vm-pair`: A (host) has VolumeMemory and the driver `pair-record`; B (VM) has only the driver `pair-client` (no
   VolumeMemory). In the friends-only lobby A's driver logs every ID source of B's player state as A sees it (`PROBE
-  remote`, `REMOTEID`: the open question whether a client's ID reaches the host), drives B's row to 0.3 and checks the
+  remote`, `REMOTEID`: whether a client's ID reaches the host; it does, see Results), drives B's row to 0.3 and checks the
   store. The store's bytes are kept as `dumps\<copy>\pair\vm-pair.store.json`.
 - `vm-pair-rejoin`: A relaunched with that store (pair.ps1 installs the host's mods per run, so the store is carried
   over by `deploy.ps1 -Seed`); B rejoins; A's `VolumeOfPlayer` for B must read 0.3 within 3 s of a valid ID and still
@@ -149,9 +149,22 @@ A hand check: drag a friend's slider in the Escape menu once while playing, then
 - One map is enough: the pause-menu row and the player states don't depend on the map, and the mod has no per-map
   behaviour.
 
-The pair scenarios (`vm-pair`, `vm-pair-rejoin`) have not run yet: they need the host game free. Until they run, it
-is unproven that a client sees another player's Steam ID, or that the host's restore reaches the other player's
-voice.
+**2026-11-23, V8.2.3 (build 26601774), host + VM NNB, friends-only lobby: `vm-pair` PASS
+(`vm-pair-20261123-231652`), `vm-pair-rejoin` PASS (`vm-pair-rejoin-20261123-231940`), host and VM sides both PASS.**
+Reports: `dumps\v8.2.3-build26601774\pair\<label>.json` (`ScenarioVerdict`), host logs next to them, VM logs in
+`dumps\v8.2.3-build26601774\vm\<label>.UE4SS.log`.
+
+- `vm-pair`: B joined after 38 s. On the host, B's player state showed a valid `SteamID64` (`REMOTEID
+  source=SteamID64`, `...9433`): a client's Steam ID does reach the host. The driven row set `VolumeOfPlayer` 0.30
+  and the store held B's ID at 0.30 after one write (`SAVED players=1 bytes=96 (debounced)`). `END result=PASS
+  checks=4 failures=0`.
+- `vm-pair-rejoin`: B rejoined after 37 s; `RESTORED player=...9433 from=1.00 to=0.30`, `RESTORE pair
+  VolumeOfPlayer=0.30 ... 0.3 s after its ID was valid (no input)` and still 0.30 20 s later. `END result=PASS
+  checks=2 failures=0`.
+- The VM: 6 and 5 two-player `VOLUMES` samples, all `1.00,1.00`, no VolumeMemory; its driver's `END` was cut off
+  when the session ended, as expected (above). The first runs (`vm-pair-20261123-230341`,
+  `vm-pair-rejoin-20261123-230800`) passed on the host but read FAIL on the VM only because `check.ps1` then required
+  that `END`; the same check now passes on their VM logs too.
 
 ## Files
 
