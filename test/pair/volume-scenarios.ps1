@@ -19,7 +19,7 @@
   In both, B's driver logs every player state's VolumeOfPlayer on the VM every 10 s; check.ps1 -Scenario pair-client
   expects at least 3 two-player samples and 1.00 everywhere (the host's mod changes nothing on B). B's driver samples
   for up to 5 minutes, longer than the session, so pair.ps1 usually closes B's game before its END line: the check
-  judges the samples and fails only on an END other than PASS.
+  judges the samples (all the sample checks still apply) and, of the END line, fails only on one other than PASS.
   Judging (ScenarioReport.Verdict): check.ps1 on the host log (pair-record / pair-restore) and on the VM log
   (pair-client): PASS only when both pass.
   Not covered here: a map travel with B present. Lobby -> match stays on one map, and the game's only travel with
