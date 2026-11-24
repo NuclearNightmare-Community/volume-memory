@@ -120,7 +120,9 @@ when the host game is free; no VolumeMemory in the host copy; the VM lock taken)
   over by `deploy.ps1 -Seed`); B rejoins; A's `VolumeOfPlayer` for B must read 0.3 within 3 s of a valid ID and still
   20 s later, with no input.
 - In both, B's driver logs every `VolumeOfPlayer` on the VM every 10 s; `check.ps1 -Scenario pair-client` expects
-  1.00 everywhere (A's mod changes nothing on B). The verdict needs both logs to pass.
+  at least 3 two-player samples and 1.00 everywhere (A's mod changes nothing on B). B's driver samples for up to 5
+  minutes, longer than the session, so pair.ps1 usually closes B's game before its `END` line; the check judges the
+  samples and fails only on an `END` other than PASS. The verdict needs both logs to pass.
 - Not covered in a pair run: a map travel with B present (lobby and match are one map; the game's only travel with
   players is the replay, which rebuilds the session). `vm-b` covers the restore after a map load.
 

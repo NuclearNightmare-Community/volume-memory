@@ -24,7 +24,9 @@
 --   pair-restore (pair.ps1 vm-pair-rejoin, on the host, store seeded from vm-pair): the other player's VolumeOfPlayer
 --     reads 0.3 within 3 s of a valid ID, and still after 20 s
 --   pair-client (the VM side of both pair scenarios, without VolumeMemory): logs every player state's VolumeOfPlayer
---     (VOLUMES lines) every 10 s; check.ps1 -Scenario pair-client expects 1.00 everywhere
+--     (VOLUMES lines) every 10 s; check.ps1 -Scenario pair-client expects 1.00 everywhere and at least 3 two-player
+--     samples. pair.ps1 closes the VM game when the host's session ends, usually before the 30th sample, so the END
+--     line is often cut off; the check judges the samples instead
 -- Keys it can't press itself (Enter for touchdown) go to run.ps1 through request.txt / done.txt next to this file.
 -- Never keeps a UObject across steps: only paths and IDs, re-found each time. IDs in the log: the last four digits.
 local ME = "VolumeMemoryDriver"
@@ -430,7 +432,8 @@ local function buildPairRestore()
     end)
 end
 
--- The VM side: no VolumeMemory there; every player state's VolumeOfPlayer, every 10 s, for 5 minutes.
+-- The VM side: no VolumeMemory there; every player state's VolumeOfPlayer, every 10 s, for up to 5 minutes (the
+-- session usually ends first and pair.ps1 closes the game before END; check.ps1 judges the VOLUMES lines).
 local function buildPairClient()
     for k = 1, 30 do
         step("client: sample " .. k, function()

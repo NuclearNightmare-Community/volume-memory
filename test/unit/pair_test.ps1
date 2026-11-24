@@ -86,9 +86,14 @@ try {
         (L 'VolumeMemoryDriver' 'OK RESTORE pair VolumeOfPlayer=0.30 for ...0043 0.8 s after its ID was valid (no input)'),
         (L 'VolumeMemoryDriver' 'OK STILL pair the other player''s VolumeOfPlayer=0.30 20 s later'),
         (L 'VolumeMemoryDriver' 'END result=PASS checks=2 failures=0'))
-    Set-Content $vmLog @((L 'VolumeMemoryDriver' 'SCENARIO pair-client'), (L 'VolumeMemoryDriver' 'VOLUMES n=2 1.00,1.00'), (L 'VolumeMemoryDriver' 'END result=PASS checks=30 failures=0'))
+    $samples = @(1..3 | ForEach-Object { L 'VolumeMemoryDriver' 'VOLUMES n=2 1.00,1.00' })
+    Set-Content $vmLog (@((L 'VolumeMemoryDriver' 'SCENARIO pair-client')) + $samples + @(L 'VolumeMemoryDriver' 'END result=PASS checks=30 failures=0'))
     $r = Get-VmVerdict 'pair-restore' $hostLog $vmLog
     Eq $r.Verdict 'PASS' "verdict: good host and VM logs -> PASS ($($r.Failures -join ' | '))"
+    # pair.ps1 closes the VM game when the host's session ends, usually before the VM driver's END.
+    Set-Content $vmLog (@((L 'VolumeMemoryDriver' 'SCENARIO pair-client')) + $samples)
+    $r = Get-VmVerdict 'pair-restore' $hostLog $vmLog
+    Eq $r.Verdict 'PASS' "verdict: a VM log cut off before END -> PASS ($($r.Failures -join ' | '))"
     Ok (@($r.IdSources | Where-Object { $_ -match 'keyed players by: SteamID64' }).Count -eq 1) 'verdict: reports the ID source'
     Eq (Get-VmVerdict 'pair-restore' $hostLog (Join-Path $tmp 'none.log')).Verdict 'FAIL' 'verdict: no VM log -> FAIL'
     Add-Content $vmLog (L 'VolumeMemoryDriver' 'VOLUMES n=2 1.00,0.30')
