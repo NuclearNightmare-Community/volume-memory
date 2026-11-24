@@ -12,8 +12,8 @@
 -- What it does:
 --   onSlider(ps, value): the user moved a player's slider (the slider's bound event, never SetPlayerVolume, which the
 --     game's 1 s heartbeat also calls): remember the clamped value under that player's Steam ID.
---   tick(now), once a second on the game thread: hook the slider when its class is loaded; for each live player state
---     with a valid Steam ID and a remembered volume, call SetPlayerVolume when VolumeOfPlayer differs by more than EPS;
+--   tick(now), once a second on the game thread: ask the adapter to hook the slider (it loads the row class); for each
+--     live player state with a valid Steam ID and a remembered volume, call SetPlayerVolume when VolumeOfPlayer differs by more than EPS;
 --     write the store once DEBOUNCE_S have passed since the last change.
 --   onMap(): flush a pending change (the LoadMap post-hook) and start the per-map log counters again.
 -- Nothing is kept between calls but IDs and numbers: never a UObject.

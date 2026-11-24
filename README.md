@@ -43,7 +43,8 @@ row class, keyed by the event's address so a reloaded class is hooked again), an
 Log lines (`[VolumeMemory]` in `UE4SS.log`):
 
 - `loaded 0.1.0 (...; N remembered, store ok|missing|bad)` once at start.
-- `HOOKED the volume slider (...)` when the row's class is first loaded (and again if it reloads).
+- `HOOKED the volume slider (...)` once the mod has loaded the row's class (`GetAsset`) and hooked its event, and again
+  after the class reloads (checked on the first tick after each map load).
 - `ID source=<SteamID64|BlueprintSteamID64|UniqueNetIDSpecfic>` once per source the mod used.
 - `RESTORED player=...1234 from=1.00 to=0.30` once per player per map (only the last four digits of an ID).
 - `SAVED players=N bytes=B (debounced | map change)` per write.
@@ -124,7 +125,7 @@ when the host game is free; no VolumeMemory in the host copy; the VM lock taken)
   players is the replay, which rebuilds the session). `vm-b` covers the restore after a map load.
 
 A hand check: drag a friend's slider in the Escape menu once while playing, then look for that friend's Steam ID in
-`Mods/VolumeMemory/volumes.json`, and `./check.ps1 -Instance <copy> -Scenario hand` (loaded once, hooked, no WARN).
+`Mods/VolumeMemory/volumes.json`, and `./check.ps1 -Instance <copy> -Scenario hand` (loaded once, hooked, at least one `SAVED`, no WARN).
 
 ### Results
 
@@ -139,8 +140,12 @@ A hand check: drag a friend's slider in the Escape menu once while playing, then
 - The probe: for the local player, `SteamID64`, `BlueprintSteamID64` and the pawn's `UniqueNetIDSpecfic` all hold the
   same valid SteamID64, and `SteamID64` is valid already on the main menu (the mod restored there too). `HOOKED` is
   logged again after each map load: the row class reloads with a new function address and is hooked again.
-- On the second Tower Island load the mod restored twice (`RESTORED ... from=1.00` two times in that map): something
-  put the fresh player state's volume back to 1 once after the first restore, and the next tick set it again.
+- One `RESTORED ... from=1.00 to=0.30` per map load (the mod logs it once per player per map; only the LoadMap
+  post-hook resets that): four loads, four lines, with a `HOOKED` line between each. The menu and the two Tower Island
+  loads the driver made account for three; the fourth came from a further LoadMap during the second match (the log
+  shows no driver travel there). Each new player state starts at 1 and is set back once.
+- One map is enough: the pause-menu row and the player states don't depend on the map, and the mod has no per-map
+  behaviour.
 
 The pair scenarios (`vm-pair`, `vm-pair-rejoin`) have not run yet: they need the host game free. Until they run, it
 is unproven that a client sees another player's Steam ID, or that the host's restore reaches the other player's

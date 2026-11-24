@@ -13,7 +13,8 @@
                   ID sources probed and their driven slider change remembered at 0.3.
     pair-restore  the HOST's log of vm-pair-rejoin: the other player's VolumeOfPlayer restored to 0.3 with no input.
     pair-client   the VM's log of either: every VolumeOfPlayer sample there reads 1.00 (nothing changed on the VM).
-    hand          a log from a hand session (README): loaded once, hooked, no WARN and no script error.
+    hand          a log from a hand session (README): loaded once, hooked, at least one SAVED (the drag was
+                  written), no WARN and no script error.
     unit          needs no log: runs test.ps1.
   Also prints which ID source the mod used ("ID source=" lines) and the driver's PROBE lines.
   Exit code 1 when any check fails; otherwise prints "All checks passed."
@@ -104,10 +105,12 @@ $expect = @{
     'pair-client' = $driverDone + @(
         "\[$D\] VOLUMES n=2 "
         "!\[$D\] VOLUMES n=\d+ .*(?<![\d])(?!1\.00)\d\.\d\d"
+        "!\[$D\] VOLUMES n=\d+ .*none"
         "!\[$C\] "
     )
     'hand' = $modLoaded + @(
         "\[$C\] HOOKED the volume slider"
+        "\[$C\] SAVED players="
         "!\[$C\] WARN "
     )
 }
