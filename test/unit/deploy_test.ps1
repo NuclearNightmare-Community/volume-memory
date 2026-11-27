@@ -143,8 +143,8 @@ try {
     Eq $m.version '0.1.0' 'mod.json: version'
     Eq $m.scope 'client' 'mod.json: scope client'
     Eq @($m.dependsOn).Count 0 'mod.json: standalone (no dependsOn)'
-    Eq $m.game.version 'V8.2.3' 'mod.json: game version'
-    Eq $m.game.build '26601774' 'mod.json: game build'
+    Eq $m.game.version 'V8.3' 'mod.json: game version'
+    Eq $m.game.build '26967657' 'mod.json: game build'
     Eq $m.ue4ss 'v3.0.1-1181-g83330635' 'mod.json: the pinned UE4SS'
     Eq $m.license 'MIT' 'mod.json: MIT'
     $main = Get-Content (Join-Path $repo 'Scripts\main.lua') -Raw
