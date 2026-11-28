@@ -1,11 +1,11 @@
 # VolumeMemory
 
-A client mod for Nuclear Nightmare (V8.2.3, build 26601774; UE4SS `v3.0.1-1181-g83330635`): it remembers the voice
+A client mod for Nuclear Nightmare (V8.3, build 26967657; UE4SS `v3.0.1-1181-g83330635`): it remembers the voice
 volume you set for each player with the game's own per-player slider and puts it back every session and after every
 map change. Keyed by Steam ID only, never by name. Standalone (no Nucleus), ships no asset, and sends nothing to other
 players. Spec: `_bmad-output/specs/spec-volume-memory/` in the workspace (story 1, CAP-1 to CAP-4).
 
-**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) and the two-player runs (`vm-pair-20261123-233808`, `vm-pair-rejoin-20261123-234118`) passed on V8.2.3 with the VM (2026-11-23).**
+**Status: offline tests pass; single-player in-game runs (`vm-a`, `vm-b`) and the two-player runs (`vm-pair-20261123-233808`, `vm-pair-rejoin-20261123-234118`) passed on V8.2.3 with the VM (2026-11-23); `vm-a` and `vm-b` passed on V8.3 in the VM (2026-11-27, game update V8.3 story 3).**
 License: MIT (`LICENSE`); changes: `CHANGELOG.md`; `build.ps1` stages the release package for the workspace's
 `tools/release/release.ps1`.
 
