@@ -15,6 +15,6 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: NuclearNightmare-Community/ci/.github/workflows/mod.yml@0ac032eaa43895c5d4c2b2d217247c5dbbeb192b # v0.1.0
+    uses: NuclearNightmare-Community/ci/.github/workflows/mod.yml@bc827c3af7ddfafc46f759e3d140368c9fa9a13a # v0.1.0
     with:
-      ci-ref: 0ac032eaa43895c5d4c2b2d217247c5dbbeb192b
+      ci-ref: bc827c3af7ddfafc46f759e3d140368c9fa9a13a
