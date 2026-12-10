@@ -1,4 +1,4 @@
--- VolumeMemory 0.1.0: remembers the voice volume you set for each player (keyed by Steam ID) and puts it back every
+-- VolumeMemory 0.2.0: remembers the voice volume you set for each player (keyed by Steam ID) and puts it back every
 -- session and every map (scope client; ships no asset). Standalone UE4SS Lua mod. The logic is in memory.lua and
 -- store.lua; this file is the UE4SS glue: the game adapter, the file adapter, the 1 s game-thread loop and the LoadMap
 -- post-hook.
@@ -13,7 +13,7 @@
 -- KismetSystemLibrary:IsValid as a UFunction); the hook is registered from the loop, never from inside a hook; every
 -- hook body and tick is in pcall, and each fault is logged once. Nothing from another player becomes a path, command
 -- or code: the store's file names are fixed, and an ID is only ever a table key.
-local ME, VERSION = "VolumeMemory", "0.1.0"
+local ME, VERSION = "VolumeMemory", "0.2.0"
 local KSL_CDO = "/Script/Engine.Default__KismetSystemLibrary"
 local KSL_ISVALID = "/Script/Engine.KismetSystemLibrary:IsValid"
 local HELPERS = "/Script/AssetRegistry.Default__AssetRegistryHelpers"
