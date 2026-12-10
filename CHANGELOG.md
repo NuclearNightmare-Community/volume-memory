@@ -4,10 +4,11 @@ All notable changes to VolumeMemory are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-Game: Nuclear Nightmare V8.3.4 (build 27195472). UE4SS: v3.0.1-1181-g83330635.
+Game: Nuclear Nightmare V8.3.5 (build 27253792). UE4SS: v3.0.1-1181-g83330635.
 
 ### Verified
 
+- Re-verified on V8.3.5 (build 27253792, 2026-12-10; game-update V8.3.5 story 3): vm-a and vm-b in the VM; Tower Island. `mod.json` `game` names V8.3.5 and 27253792. For players: none.
 - Re-verified on V8.3.4 (build 27195472, 2026-12-08; game-update V8.3.4 story 3): vm-a and vm-b in the VM; Tower Island. `mod.json` `game` names V8.3.4 and 27195472. For players: none.
 
 - Re-verified on V8.3.3 (build 27145386, 2026-12-05; game-update spec story 3): the routine scenario passes on Tower Island (host). `mod.json` `game` names V8.3.3 and 27145386. For players: none.
