@@ -29,7 +29,8 @@ function Expect([string] $name, [string[]] $log, [string] $scenario, [int] $code
     if ($good) { $script:passed++ } else { $script:failed++; Write-Host "FAIL $name (exit $($r.Code), want $code$(if ($mustSay) { ", output must match '$mustSay'" }))`n$($r.Out)" }
 }
 
-$loaded = { param($n, $how) L $M "loaded 0.1.0 (remembers each player's voice volume by Steam ID in Mods/VolumeMemory/volumes.json; $n remembered, store $how)" }
+$V = (Get-Content (Join-Path $repo 'mod.json') -Raw | ConvertFrom-Json).version # the load line's version, never pinned
+$loaded = { param($n, $how) L $M "loaded $V (remembers each player's voice volume by Steam ID in Mods/VolumeMemory/volumes.json; $n remembered, store $how)" }
 $vmA = @(
     (U 'UE4SS started'),
     (L $D 'SCENARIO vm-a'),

@@ -4,6 +4,10 @@ All notable changes to VolumeMemory are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- Tests: the load line, the source VERSION and the `mod.json` checks read the version from `mod.json` and check the game fields by shape, not pinned to one release or build (10 checks had gone stale). For players: none.
+
 ### Verified
 
 - Re-verified on V8.3.6 (build 27286658, 2026-12-10; game update V8.3.6 story 3): vm-a and vm-b in the VM; Tower Island. `mod.json` `game` names V8.3.6 and 27286658. For players: none.
