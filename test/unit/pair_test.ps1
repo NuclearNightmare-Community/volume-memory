@@ -12,6 +12,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
+$V = (Get-Content (Join-Path $repo 'mod.json') -Raw | ConvertFrom-Json).version # the load line's version, never pinned
 $script:passed = 0; $script:failed = 0
 function Ok([bool] $cond, [string] $name, $detail) {
     if ($cond) { $script:passed++ } else { $script:failed++; Write-Host "FAIL $name$(if ($null -ne $detail) { " -- $detail" })" }
@@ -81,7 +82,7 @@ try {
     function L([string] $tag, [string] $msg) { "[2026-11-23 01:00:00.0000001] [Lua] [$tag] $msg" }
     $hostLog = Join-Path $tmp 'host.log'; $vmLog = Join-Path $tmp 'vm.log'
     Set-Content $hostLog @((L 'VolumeMemoryDriver' 'SCENARIO pair-restore'),
-        (L 'VolumeMemory' 'loaded 0.1.0 (remembers each player''s voice volume by Steam ID in Mods/VolumeMemory/volumes.json; 1 remembered, store ok)'),
+        (L 'VolumeMemory' "loaded $V (remembers each player's voice volume by Steam ID in Mods/VolumeMemory/volumes.json; 1 remembered, store ok)"),
         (L 'VolumeMemory' 'ID source=SteamID64'), (L 'VolumeMemory' 'RESTORED player=...0043 from=1.00 to=0.30'),
         (L 'VolumeMemoryDriver' 'OK RESTORE pair VolumeOfPlayer=0.30 for ...0043 0.8 s after its ID was valid (no input)'),
         (L 'VolumeMemoryDriver' 'OK STILL pair the other player''s VolumeOfPlayer=0.30 20 s later'),

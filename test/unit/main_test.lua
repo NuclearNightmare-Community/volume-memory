@@ -7,6 +7,7 @@
 local ROOT = (arg and arg[0] or ""):match("^(.*)[/\\]test[/\\]unit[/\\][^/\\]+$") or "."
 package.path = ROOT .. "/test/unit/?.lua;" .. package.path
 local T = require("harness").new("main_test")
+local VERSION = assert(assert(io.open(ROOT .. "/mod.json")):read("*a"):match('"version"%s*:%s*"(%d+%.%d+%.%d+)"'), "mod.json version") -- never pinned
 local ok, eq = T.ok, T.eq
 local MAIN = ROOT .. "/Scripts/main.lua"
 local EVENT = "/Game/Graphics/Friendslist/MatchListHost.MatchListHost_C:BndEvt__MatchListHost_Slider_103_K2Node_ComponentBoundEvent_2_OnFloatValueChangedEvent__DelegateSignature"
@@ -94,7 +95,7 @@ local function storePath() for p in pairs(FILES) do if p:match("[/\\]volumes%.js
 -- 1. Load: one line, one 1 s loop, the LoadMap hook, no hook and no game lookup yet.
 boot()
 eq(#U.out, 1, "load: one line")
-eq(U.out[1], "[VolumeMemory] loaded 0.1.0 (remembers each player's voice volume by Steam ID in Mods/VolumeMemory/volumes.json; 0 remembered, store missing)", "load: the load line")
+eq(U.out[1], "[VolumeMemory] loaded " .. VERSION .. " (remembers each player's voice volume by Steam ID in Mods/VolumeMemory/volumes.json; 0 remembered, store missing)", "load: the load line")
 eq(#U.loops, 1, "load: one game-thread loop"); eq(U.loops[1].ms, 1000, "load: every 1 s")
 ok(U.loadMap ~= nil, "load: a LoadMap post-hook")
 eq(#U.hooks, 0, "load: no hook registered at load (only from the loop)")
@@ -196,7 +197,7 @@ ok(FILES[sp]:find('"76561198000000044":{"v":2.5', 1, true) ~= nil, "loadmap: flu
 
 -- 6. The next launch reads the file back (CAP-2).
 boot()
-eq(lines("^%[VolumeMemory%] loaded 0%.1%.0 .*; 2 remembered, store ok%)$"), 1, "relaunch: the store read back")
+eq(lines("^%[VolumeMemory%] loaded " .. VERSION:gsub("%.", "%%.") .. " .*; 2 remembered, store ok%)$"), 1, "relaunch: the store read back")
 
 -- 7. A malformed file: moved aside, one WARN, empty store; the game unaffected.
 FILES = {}
@@ -235,7 +236,7 @@ local src = assert(realOpen(MAIN)):read("*a")
 ok(not src:find("LoopAsync", 1, true), "source: no LoopAsync")
 ok(not src:find("ExecuteInGameThread", 1, true), "source: no ExecuteInGameThread")
 ok(not src:find("SetValue", 1, true), "source: never Slider:SetValue")
-ok(src:find('local ME, VERSION = "VolumeMemory", "0.1.0"', 1, true) ~= nil, "source: name and version")
+ok(src:find('local ME, VERSION = "VolumeMemory", "' .. VERSION .. '"', 1, true) ~= nil, "source: name and version")
 
 io.open, os.rename, os.remove = realOpen, realRename, realRemove
 T.done()
