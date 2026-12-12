@@ -4,6 +4,8 @@ All notable changes to VolumeMemory are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Changed
 
 - Tests: the load line, the source VERSION and the `mod.json` checks read the version from `mod.json` and check the game fields by shape, not pinned to one release or build (10 checks had gone stale). For players: none.
