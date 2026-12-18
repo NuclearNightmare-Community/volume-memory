@@ -4,6 +4,8 @@ All notable changes to VolumeMemory are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
 ### Verified
 
 - Re-verified on V8.3.7 (build 27332074, 2026-12-13; game update V8.3.7 story 3): vm-a and vm-b in the VM; Tower Island. `mod.json` `game` names V8.3.7 and 27332074. For players: none.
