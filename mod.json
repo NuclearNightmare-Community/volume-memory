@@ -6,7 +6,7 @@
   "categories": ["audio", "qol"],
   "version": "0.3.1",
   "scope": "client",
-  "game": { "version": "V8.3.7", "build": "27332074", "unverified": "allow" },
+  "game": { "version": "V8.3.8", "build": "27470737", "unverified": "allow" },
   "ue4ss": "v3.0.1-1181-g83330635",
   "dependsOn": [],
   "license": "MIT"
