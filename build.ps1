@@ -3,7 +3,7 @@
   Stages VolumeMemory as a release package: build/package/Mods/<name>/{mod.json, Scripts/}, <name> = mod.json "name".
 .DESCRIPTION
   Writes only build/package/ (ignored by git), deleted first, in the layout tools/release/release.ps1 maps to the
-  player zip (_bmad-output/specs/spec-distribution-v0/packages.md): Mods/<name>/mod.json (this repo's, byte for
+  player zip (_bmad-output/initiative-nuclear-nightmare/tickets/epic-distribution-v0/packages.md): Mods/<name>/mod.json (this repo's, byte for
   byte) and Mods/<name>/Scripts/ with the Lua files deploy.ps1 installs (deploy-lib.ps1 $ModScripts). The mod
   has no settings, so no settings.lua; no test driver, no DLL and no pak: the mod is Lua only.
   Never touches a game copy. Exit 0 on success; a missing source file or a bad mod.json name stops it (exit 1).
