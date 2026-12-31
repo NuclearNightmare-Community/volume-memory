@@ -7,6 +7,12 @@
 local ROOT = (arg and arg[0] or ""):match("^(.*)[/\\]test[/\\]unit[/\\][^/\\]+$") or "."
 local DIR = ROOT .. "/test/VolumeMemoryDriver/Scripts"
 local MAIN = DIR .. "/main.lua"
+-- The driver runs only in the Windows game and joins its paths with "\". Here it works on the real file system, on
+-- Linux too (CI), where "\" is an ordinary file-name character: the file functions read it as "/".
+local function slashed(fn)
+    return function(p, ...) if type(p) == "string" then p = p:gsub("\\", "/") end return fn(p, ...) end
+end
+io.open, loadfile, dofile, os.remove = slashed(io.open), slashed(loadfile), slashed(dofile), slashed(os.remove)
 package.path = ROOT .. "/Scripts/?.lua;" .. ROOT .. "/test/unit/?.lua;" .. package.path
 local T = require("harness").new("driver_test")
 local ok = T.ok
